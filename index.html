@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Purifier 2 - Mobile Home Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script> window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        peacock: {
+                            900: '#0d2d4c',
+                            800: '#16497B',
+                            700: '#1e62a3',
+                        },
+                        coconut: {
+                            50: '#f8f9fa',
+                            100: 'rgba(255, 255, 255, 0.1)',
+                            200: 'rgba(255, 255, 255, 0.2)',
+                        },
+                        sage: {
+                            500: '#84A98C',
+                        },
+                        ginger: {
+                            500: '#E07A5F',
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0d2d4c 0%, #16497B 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { display: none; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+        .glass-button {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .glass-button:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.98);
+        }
+        .glass-nav {
+            background: rgba(22, 73, 123, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="w-full min-h-screen antialiased flex flex-col m-0 p-0 relative">
+
+    <!-- Top App Bar -->
+    <header id="top-bar" class="w-full px-6 pt-12 pb-4 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3">
+            <button class="w-10 h-10 rounded-full glass-button flex items-center justify-center">
+                <i class="fa-solid fa-bars text-white text-lg"></i>
+            </button>
+            <div class="flex flex-col">
+                <div class="flex items-center space-x-2 cursor-pointer group">
+                    <h1 class="text-xl font-semibold text-white tracking-wide">Living Room</h1>
+                    <i class="fa-solid fa-chevron-down text-xs text-coconut-200 group-hover:text-white transition-colors"></i>
+                </div>
+                <div class="flex items-center space-x-1.5 mt-0.5">
+                    <div class="w-2 h-2 rounded-full bg-sage-500 animate-pulse"></div>
+                    <span class="text-xs text-coconut-200 font-medium">Connected</span>
+                </div>
+            </div>
+        </div>
+        <button class="w-10 h-10 rounded-full glass-button flex items-center justify-center relative">
+            <i class="fa-regular fa-bell text-white text-lg"></i>
+            <span class="absolute top-2 right-2.5 w-2 h-2 bg-ginger-500 rounded-full border border-peacock-800"></span>
+        </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-1 w-full max-w-md mx-auto px-6 pb-28 flex flex-col space-y-6 z-10 relative">
+        
+        <!-- AQI Hero Card -->
+        <section id="aqi-card" class="glass-card p-6 w-full flex flex-col relative overflow-hidden">
+            <!-- Decorative background glow -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-sage-500 opacity-20 rounded-full blur-3xl"></div>
+            
+            <div class="flex justify-between items-start mb-6 z-10">
+                <div>
+                    <h2 class="text-sm text-coconut-200 font-medium mb-1 uppercase tracking-wider">Indoor Air Quality</h2>
+                    <div class="flex items-baseline space-x-2">
+                        <span class="text-5xl font-bold text-white tracking-tight">12</span>
+                        <span class="text-lg text-sage-500 font-medium">Good</span>
+                    </div>
+                </div>
+                <div class="w-12 h-12 rounded-full glass-button flex items-center justify-center">
+                    <i class="fa-solid fa-leaf text-sage-500 text-xl"></i>
+                </div>
+            </div>
+
+            <!-- Trend Chart Container -->
+            <div id="aqi-chart" class="w-full h-24 mb-6 z-10"></div>
+
+            <!-- Secondary Metrics -->
+            <div class="grid grid-cols-3 gap-3 z-10">
+                <div class="glass-button rounded-xl p-3 flex flex-col items-center justify-center">
+                    <span class="text-xs text-coconut-200 mb-1">PM2.5</span>
+                    <span class="text-sm font-semibold text-white">8 <span class="text-[10px] text-coconut-200 font-normal">µg/m³</span></span>
+                </div>
+                <div class="glass-button rounded-xl p-3 flex flex-col items-center justify-center">
+                    <span class="text-xs text-coconut-200 mb-1">VOC</span>
+                    <span class="text-sm font-semibold text-white">0.2 <span class="text-[10px] text-coconut-200 font-normal">ppm</span></span>
+                </div>
+                <div class="glass-button rounded-xl p-3 flex flex-col items-center justify-center">
+                    <span class="text-xs text-coconut-200 mb-1">Temp/Hum</span>
+                    <span class="text-sm font-semibold text-white">22° <span class="text-[10px] text-coconut-200 font-normal">45%</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fan Controls Card -->
+        <section id="fan-controls" class="glass-card p-6 w-full flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-medium text-white">Device Controls</h3>
+                <!-- Power Toggle -->
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" value="" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-coconut-100 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sage-500"></div>
+                </label>
+            </div>
+
+            <!-- Mode Chips -->
+            <div class="flex space-x-3 mb-8">
+                <button class="flex-1 py-2.5 px-4 rounded-xl bg-white text-peacock-900 font-medium text-sm flex items-center justify-center space-x-2 transition-all shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                    <span>Auto</span>
+                </button>
+                <button class="flex-1 py-2.5 px-4 rounded-xl glass-button text-white font-medium text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-moon text-xs"></i>
+                    <span>Sleep</span>
+                </button>
+                <button class="flex-1 py-2.5 px-4 rounded-xl glass-button text-white font-medium text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-bolt text-xs text-ginger-500"></i>
+                    <span>Boost</span>
+                </button>
+            </div>
+
+            <!-- Fan Speed Slider -->
+            <div class="mb-4">
+                <div class="flex justify-between text-xs text-coconut-200 mb-3 px-1">
+                    <span>Speed 1</span>
+                    <span>Speed 2</span>
+                    <span>Speed 3</span>
+                </div>
+                <div class="relative w-full px-2">
+                    <!-- Custom track fill -->
+                    <div class="absolute top-1/2 left-2 right-2 h-1 bg-gradient-to-r from-sage-500 to-sage-500 rounded-full -translate-y-1/2" style="width: 50%;"></div>
+                    <input type="range" min="1" max="3" value="2" class="relative z-10">
+                </div>
+            </div>
+
+            <!-- Quick Actions List -->
+            <div class="mt-6 border-t border-coconut-100 pt-4">
+                <button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-coconut-100 transition-colors group">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-coconut-100 flex items-center justify-center group-hover:bg-white group-hover:text-peacock-900 transition-colors">
+                            <i class="fa-regular fa-clock text-sm"></i>
+                        </div>
+                        <span class="text-sm font-medium text-white">Quiet Schedule</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-coconut-200">10 PM - 7 AM</span>
+                        <i class="fa-solid fa-chevron-right text-xs text-coconut-200"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Filter Status Mini Card -->
+        <section id="filter-status" class="glass-card p-4 flex items-center justify-between cursor-pointer hover:bg-coconut-100 transition-colors">
+            <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 rounded-full bg-coconut-100 flex items-center justify-center relative">
+                    <svg class="w-6 h-6 transform -rotate-90" viewBox="0 0 36 36">
+                        <path class="text-coconut-100" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="text-sage-500" stroke-dasharray="85, 100" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <i class="fa-solid fa-filter text-xs text-white absolute"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-medium text-white">HEPA Filter</h4>
+                    <p class="text-xs text-coconut-200">85% remaining</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-coconut-200"></i>
+        </section>
+
+        <!-- Footer Info -->
+        <section id="footer-info" class="flex items-center justify-center space-x-2 text-xs text-coconut-200 pt-2 pb-6">
+            <i class="fa-brands fa-apple"></i>
+            <span>Synced to Watch • Just now</span>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 glass-nav pb-8 pt-4 px-6 z-50">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <a href="#" class="flex flex-col items-center space-y-1 text-white group">
+                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                    <i class="fa-solid fa-house text-lg"></i>
+                </div>
+                <span class="text-[10px] font-medium">Home</span>
+            </a>
+            <a href="#" class="flex flex-col items-center space-y-1 text-coconut-200 hover:text-white transition-colors group">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                </div>
+                <span class="text-[10px] font-medium">Stats</span>
+            </a>
+            <a href="#" class="flex flex-col items-center space-y-1 text-coconut-200 hover:text-white transition-colors group relative">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-peacock-700 to-peacock-900 border-2 border-peacock-800 flex items-center justify-center shadow-xl absolute -top-8 left-1/2 transform -translate-x-1/2">
+                    <i class="fa-solid fa-plus text-xl text-white"></i>
+                </div>
+                <div class="h-10"></div> <!-- Spacer -->
+                <span class="text-[10px] font-medium opacity-0">Add</span>
+            </a>
+            <a href="#" class="flex flex-col items-center space-y-1 text-coconut-200 hover:text-white transition-colors group">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                    <i class="fa-regular fa-calendar text-lg"></i>
+                </div>
+                <span class="text-[10px] font-medium">Routines</span>
+            </a>
+            <a href="#" class="flex flex-col items-center space-y-1 text-coconut-200 hover:text-white transition-colors group">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                    <i class="fa-solid fa-gear text-lg"></i>
+                </div>
+                <span class="text-[10px] font-medium">Settings</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        // Render AQI Trend Chart using Plotly
+        window.addEventListener('load', function() {
+            try {
+                const trace1 = {
+                    x: ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM'],
+                    y: [15, 18, 22, 14, 12, 12],
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: {
+                        color: '#84A98C', // Sage Green
+                        width: 3,
+                        shape: 'spline'
+                    },
+                    fill: 'tozeroy',
+                    fillcolor: 'rgba(132, 169, 140, 0.1)'
+                };
+
+                const layout = {
+                    margin: { t: 5, r: 5, b: 20, l: 5 },
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    xaxis: {
+                        showgrid: false,
+                        zeroline: false,
+                        showline: false,
+                        tickfont: { color: 'rgba(255,255,255,0.4)', size: 10 },
+                        fixedrange: true
+                    },
+                    yaxis: {
+                        showgrid: false,
+                        zeroline: false,
+                        showline: false,
+                        showticklabels: false,
+                        fixedrange: true
+                    },
+                    showlegend: false,
+                    hovermode: false
+                };
+
+                const config = {
+                    responsive: true,
+                    displayModeBar: false,
+                    displaylogo: false
+                };
+
+                Plotly.newPlot('aqi-chart', [trace1], layout, config);
+            } catch(e) {
+                console.error('Error rendering chart:', e);
+            }
+        });
+    </script>
+</body>
+</html>
